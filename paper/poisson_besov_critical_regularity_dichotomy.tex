@@ -1,0 +1,484 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A dichotomy at the critical regularity for parameter-dependent Poisson operators in Besov spaces},
+  pdfauthor={Dmitry Serikov}
+}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\raggedright Lean: #1.\par}\smallskip}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\bignorm}[1]{\Bigl\lVert#1\Bigr\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ang}[1]{\langle#1\rangle}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+
+\title[Critical regularity for Poisson operators]{A dichotomy at the critical regularity for parameter-dependent Poisson operators in Besov spaces}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 35S15; Secondary 46E35, 42B15, 47B12, 68V20}
+\keywords{Poisson operators, parameter-dependent boundary value problems, Besov spaces, $R$-boundedness, Littlewood--Paley decomposition}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+Denk, Lindemulder and Seiler proved that for a parameter-dependent Poisson operator $K_\mu$ of order $d\le0$, the family $\{\ang\mu^{-s-\theta d+r/p-\eps}K_\mu\}$ is $R$-bounded from $B^s_{pp}(\R^{n-1})$ to $H^{s-(1-\theta)d+(1-r)/p}_p(\R^n_+)$ for $2<p<\infty$, $s\ge0$ and every $\eps>0$, and left open whether a result of this kind holds with $\eps=0$. We show that for $2<p<\infty$ the answer depends on $s$. For $s>0$ the statement holds with $\eps=0$. For $s=0$ it fails, already for single operators, for the Poisson operator of the Dirichlet Laplacian: from $B^0_{pq}$, with $1<p<\infty$ and $q>\min(p,2)$, the operator norms grow at least like $(\log\ang\mu)^{\max(1/2,1/p)-1/q}$. For $p<2$ the $R$-boundedness with $\eps=0$ fails for every $s\ge0$; the obstruction is that of Hummel. These results are proved by classical means. A part of them is formalised in Lean~4 with Mathlib, on Schwartz functions on a finite-dimensional boundary space and with Besov norms defined by Littlewood--Paley pieces: the logarithmic lower bound with values in $L^p$ of the half-space, the uniform bound for $s>0$, the resulting equivalences for $q=p>2$ and for $p=2$, and the failure of $R$-boundedness for $1\le p<2$ in $L^p$ of the half-space.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{The question}
+Let $n\ge2$ and $\R^n_+=\{(x',x_n):x'\in\R^{n-1},\ x_n>0\}$. For $\mu\ge0$ the bounded solution of
+\[
+(1+\mu^2-\Delta)u=0\ \text{ in }\R^n_+,\qquad u(\cdot,0)=g,
+\]
+is $u=K_\mu g$, defined by
+\begin{equation}\label{eq:model}
+\widehat{K_\mu g}(\xi',x_n)=e^{-\ang{\xi',\mu}x_n}\,\widehat g(\xi'),\qquad \ang{\xi',\mu}=(1+\abs{\xi'}^2+\mu^2)^{1/2},\quad \ang\mu=\ang{0,\mu}.
+\end{equation}
+This is the simplest parameter-dependent Poisson operator; its order is $d=0$. Denk, Lindemulder and Seiler \cite{DLS} studied the $R$-boundedness of such families for general symbol-kernels $k\in S^d_P(\R^{n-1}\times\Sigma)$. The class is recalled in Section~\ref{sec:upper}. For $s<0$ they proved the following \cite[Theorem~4.3]{DLS}: if $1<p<\infty$, $1\le q\le\infty$, $d\le0$ and $0\le r,\theta\le1$, then
+\[
+\{\ang\mu^{-\theta d+r/p}K_\mu:\mu\in\Sigma\}\subset\cL\bigl(B^s_{pq}(\R^{n-1}),B^{s-(1-\theta)d+(1-r)/p}_{pq}(\R^n_+)\bigr)
+\]
+is $R$-bounded, and the analogous result holds from $F^s_{pp}$ to the scale $F_{pq}$. For $s>0$ this is not to be expected: for $p=q=2$ and $0\le s<1/2$ the norm of the operator \eqref{eq:model} from $H^s_2$ to $H^{s+(1-r)/2}_2$ is of order $\ang\mu^{s-r/2}$ \cite[Example~4.4]{DLS}. The authors therefore ask for a version of the theorem for $s\ge0$ in which the weight is $\ang\mu^{-s-\theta d+r/p}$. They write that it remains an open problem whether such a theorem is true in general, and prove \cite[Theorem~4.5]{DLS} that for $2<p<\infty$, $s\ge0$ and every $\eps>0$
+\begin{equation}\label{eq:DLS}
+\{\ang\mu^{-s-\theta d+r/p-\eps}K_\mu:\mu\in\Sigma\}\subset\cL\bigl(B^s_{pp}(\R^{n-1}),H^{s-(1-\theta)d+(1-r)/p}_p(\R^n_+)\bigr)
+\end{equation}
+is $R$-bounded.
+
+\subsection*{Results}
+Throughout $1<p<\infty$, $d\le0$, $0\le r,\theta\le1$, $s\ge0$ and
+\begin{equation}\label{eq:indices}
+w=-s-\theta d+\frac rp,\qquad \sigma=s-(1-\theta)d+\frac{1-r}p,\qquad\text{so that}\quad w+\sigma=\frac1p-d,\quad w+s\ge0,\quad \sigma\ge0 .
+\end{equation}
+
+\begin{theorem}[positive results]\label{thm:positive}
+Let $K_\mu=\op(k)(\mu)$ with $k\in S^d_P(\R^{n-1}\times\Sigma)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $2\le p<\infty$ and $s>0$. Then $\{\ang\mu^wK_\mu\}$ is $R$-bounded in $\cL(B^s_{pp}(\R^{n-1}),H^\sigma_p(\R^n_+))$, and in $\cL(B^s_{pq}(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$ for $p\le q\le\infty$.
+\item Let $2\le p<\infty$ and $s=0$. Then $\{\ang\mu^wK_\mu\}$ is $R$-bounded in $\cL(B^0_{pp}(\R^{n-1})\cap L^p(\R^{n-1}),H^\sigma_p(\R^n_+))$.
+\item Let $1<p<\infty$, $1\le q\le\infty$ and $\sigma>0$. If $s>0$, or $s=0$ and $q\le\min(p,2)$, then the operators $\ang\mu^wK_\mu$ are uniformly bounded in $\cL(B^s_{pq}(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$. If $s=0$ and $q>\min(p,2)$, their norms are at most $C(1+\log\ang\mu)^{\max(1/2,1/p)-1/q}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[negative results]\label{thm:negative}
+Let $K_\mu$ be the operator \eqref{eq:model}, let $d\le0$, and consider the operators $\ang{D',\mu}^dK_\mu$, which are of order $d$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $1<p<\infty$, $s=0$ and $q>\min(p,2)$. Then for $\mu\ge2$
+\[
+\bignorm{\ang\mu^w\ang{D',\mu}^dK_\mu}_{\cL(B^0_{pq}(\R^{n-1}),B^\sigma_{p\infty}(\R^n_+))}\ \ge\ c\,(\log\mu)^{\max(1/2,1/p)-1/q}.
+\]
+\item Let $1<p<2$. Then for every $s\ge0$ and $1\le q\le\infty$ the set $\{\ang\mu^w\ang{D',\mu}^dK_\mu:\mu\ge0\}$ is not $R$-bounded in $\cL(B^s_{pq}(\R^{n-1}),H^\sigma_p(\R^n_+))$.
+\item Let $1<p<\infty$, $s\ge0$ and $1\le q<\max(p,2)$. Then the same set is not $R$-bounded in $\cL(B^s_{pq}(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$.
+\end{enumerate}
+\end{theorem}
+
+Since $H^\sigma_p$, $B^\sigma_{pq'}$ and $F^\sigma_{pq'}$ are contained in $B^\sigma_{p\infty}$, part~(a) of Theorem~\ref{thm:negative} applies to all of them. Together the theorems give the following answers.
+
+\begin{corollary}\label{cor:answer}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $1<p<\infty$ and $s\ge0$. The family \eqref{eq:DLS} with $\eps=0$ is $R$-bounded for all $k\in S^d_P(\R^{n-1}\times\Sigma)$ and all $d\le0$, if and only if $p\ge2$ and either $s>0$ or $p=2$; the necessity holds already for the operators of Theorem~\ref{thm:negative}, for every $r$ and $\theta$. In particular, for $p>2$ the loss $\eps$ in \cite[Theorem~4.5]{DLS} can be removed if and only if $s>0$.
+\item For $s=0$ the statement of \cite[Theorem~4.3]{DLS} for Besov spaces holds only for $p=q=2$. For $s>0$ and $p\ge2$, with the weight $\ang\mu^w$, it holds if and only if $q\ge p$; again, necessity holds already for the operators of Theorem~\ref{thm:negative}, for every $r$ and $\theta$.
+\end{enumerate}
+\end{corollary}
+
+The case $1<p<2\le q$, $s>0$ of the Besov scale is not decided here, and for the scale $F_{pq}$ we only have the consequences of the theorems by embedding: the bound fails for $s=0$, $p>2$, and holds for $s>0$, $p\ge2$, $2\le q<\infty$ (see Remark~\ref{rem:F}).
+
+The reason for the failure at $s=0$ is simple. For $\abs{\xi'}\le\mu$ and $x_n\le1/\mu$ all factors $e^{-\ang{\xi',\mu}x_n}$ are bounded below, so on the layer $x_n\le1/\mu$ the operator does not separate the $\log_2\mu$ dyadic shells below $\mu$, and the uniform bound on these frequencies is equivalent to a uniform estimate $\norm u_{L^p}\le C\norm u_{B^0_{pq}}$. This holds if and only if $q\le\min(p,2)$; see \cite[Theorem~3.3.2(ii), Corollary~3.3.1(i)]{SickelTriebel}. For $s>0$ the space $B^s_{pq}$ is contained in $L^p$ and the low frequencies are harmless.
+
+\subsection*{What is formalised}
+Section~\ref{sec:lean} contains the statements which are verified in Lean~4 with Mathlib. They concern the operator \eqref{eq:model} on Schwartz functions, on an arbitrary finite-dimensional inner product space in place of $\R^{n-1}$, with the norms of $L^p$ of the half-space or of $L^\rho((0,\infty);L^p(\R^{n-1}))$ on the left and the usual Littlewood--Paley norm of $B^s_{pq}$ on the right. In particular the following is formalised: \emph{for $2<p<\infty$ and $s\ge0$ there is a constant $C$ with
+\[
+\ang\mu^{1/p}\,\norm{K_\mu g}_{L^p(\R^n_+)}\le C\,\norm g_{B^s_{pp}(\R^{n-1})}\qquad(\mu\ge0,\ g\in\cS(\R^{n-1}))
+\]
+if and only if $s>0$.} Thus the formal statement covers the counterexample at $s=0$ in the case $d=0$, $r=1$. For $s>0$ the target space $L^p$ is weaker than the space $H^s_p$ in \eqref{eq:DLS}. Theorems~\ref{thm:positive} and~\ref{thm:negative} in the stated generality are proved in Sections~\ref{sec:upper} and~\ref{sec:lower} and are not formalised, because Mathlib has neither Besov spaces, nor function spaces of fractional smoothness on a half-space, nor the multiplier and interpolation theorems which we use (see Section~\ref{sec:formal}).
+
+\subsection*{Relation to earlier work}
+The calculus of Poisson operators goes back to Boutet de Monvel \cite{BdM}; parameter-dependent estimates in $L^p$ spaces are due to Grubb and Kokholm \cite{GK}. Hummel \cite{Hummel} studied Poisson operators of constant-coefficient problems with values in $L^p(\R_+;\mathcal A^t)$, where $\mathcal A^t$ is a space of smoothness $t$ on $\R^{n-1}$. That paper contains $R$-bounds without loss under a cotype condition \cite[Theorem~4.16(c), Corollary~4.18(c)]{Hummel} and shows that for $p<2$ the $\eps$ cannot be removed \cite[Proposition~4.13]{Hummel}. Two of our statements are close to these results:
+\begin{itemize}
+\item For $p<2$ the obstruction in Theorem~\ref{thm:negative}(b) is the one of \cite[Proposition~4.13]{Hummel}, where the tangential spaces for data and solution coincide; see also the remark before Theorem~4.11 in \cite{DLS} (an estimate with an $\eps$-loss for $1<p<2$ is proved in \cite[Theorem~4.15]{DLS}). We carry this obstruction over to the pairs of spaces considered in \cite{DLS}.
+\item For the operator \eqref{eq:model}, $p>2$ and $r>0$, the positive result of Theorem~\ref{thm:positive}(a) for $B^s_{pp}$ can also be derived from \cite[Theorem~4.16(c), Corollary~4.18(c)]{Hummel} when $\sigma$ is an integer or $\lceil\sigma\rceil-\sigma<r/p$, applied with data in $B^s_{pp}$ and with values in $H^\sigma_p(\R_+;B^t_{pp})$, $0<t<\min(s,r/p-(\lceil\sigma\rceil-\sigma))$, and in $L^p(\R_+;B^{\sigma+\delta}_{pp})$ for small $\delta>0$. For $s=0$ such an argument gives values in $L^p(\R_+;B^0_{pp})$, which for $p>2$ is not contained in $L^p(\R^n_+)$. Theorem~\ref{thm:negative}(a) shows that this difference is essential.
+\end{itemize}
+For boundary data in Bessel potential spaces, integer smoothness and $r=1$, estimates without loss for $p\ge2$ are contained in \cite[Corollary~4.17]{DLS}. The embedding of $B^0_{pq}$ in $L^p$ for $q\le\min(p,2)$ and its failure otherwise are classical.
+
+We have not found an answer to the question of \cite{DLS} in the literature.
+
+\section{The formalised results}\label{sec:lean}
+
+\subsection*{Setting}
+Let $V$ be a finite-dimensional real inner product space, with Lebesgue measure. In this section, as in Mathlib, $\cF g(\xi)=\int_Vg(x)e^{-2\pi i\ang{x,\xi}}\,dx$. Put $\ang\mu=(1+\mu^2)^{1/2}$ and $\tau_\mu(\xi)=(1+\mu^2+\abs{2\pi\xi}^2)^{1/2}$. For a Schwartz function $g$ on $V$ and $y\ge0$ let
+\[
+K_\mu g(\cdot,y)=\cF^{-1}\bigl(e^{-\tau_\mu y}\,\cF g\bigr).
+\]
+This is \eqref{eq:model} in the normalisation of the Fourier transform used here, and $K_\mu g(\cdot,0)=g$. For $0<\rho\le\infty$ we use the norms
+\[
+\norm u_{\rho,p}=\Bigl(\int_0^\infty\norm{u(\cdot,y)}_{L^p(V)}^\rho\,dy\Bigr)^{1/\rho},\qquad \norm u_{p,p}=\norm u_{L^p(V\times(0,\infty))}.
+\]
+\leannote{\lean{bracket}, \lean{tau}, \lean{poisson}, \lean{poisson_zero}, \lean{continuous_poisson}, \lean{stronglyMeasurable_poisson}, \lean{mixedNorm}, \lean{halfSpaceNorm}, \lean{mixedNorm_self}}
+
+\begin{definition}\label{def:besov}
+A \emph{dyadic cutoff} is a smooth function $\chi:V\to\R$ with $\chi(\xi)=1$ for $\abs\xi\le1$ and $\chi(\xi)=0$ for $\abs\xi\ge3/2$. Such functions exist. Put $\varphi_0=\chi$ and $\varphi_k=\chi(2^{-k}\cdot)-\chi(2^{-k+1}\cdot)$ for $k\ge1$, let $P_kg=\cF^{-1}(\varphi_k\,\cF g)$ and
+\[
+\norm g_{B^s_{pq}}=\bignorm{\bigl(2^{ks}\norm{P_kg}_{L^p(V)}\bigr)_{k\ge0}}_{\ell^q},\qquad s\in\R,\ 1\le p,q\le\infty .
+\]
+\end{definition}
+\leannote{\lean{DyadicCutoff}, \lean{nonempty_dyadicCutoff}, \lean{DyadicCutoff.phi}, \lean{DyadicCutoff.piece}, \lean{DyadicCutoff.fourier_piece}, \lean{DyadicCutoff.besovNorm}}
+
+This is the usual norm of the Besov space, restricted to Schwartz functions. The formal statements hold for every $\chi$, with constants depending on $\chi$. The space itself, as a space of distributions, is not constructed here; see Section~\ref{sec:formal}. For $q<\infty$ and $p<\infty$ the Schwartz functions are dense in $B^s_{pq}(V)$, so an estimate on Schwartz functions is then equivalent to boundedness on the whole space; the failure of an estimate on Schwartz functions excludes boundedness in all cases.
+
+\subsection*{Statements}
+
+\begin{theorem}[lower bound at $s=0$]\label{thm:lean-lower}
+Let $V\ne0$, $1<p<\infty$, $0<\rho\le\infty$ and $\min(p,2)<q\le\infty$. There is $c>0$ such that for every $\mu\ge2$ there is a Schwartz function $g$ with $0<\norm g_{B^0_{pq}}<\infty$ and
+\[
+\ang\mu^{1/\rho}\,\norm{K_\mu g}_{\rho,p}\ \ge\ c\,(\log_2\mu)^{\max(1/2,1/p)-1/q}\,\norm g_{B^0_{pq}} .
+\]
+\end{theorem}
+\leannote{\lean{critical_log_growth}; a version for all $q$ and $\mu\ge2^M$ is \lean{critical_lower}, and the positivity of the exponent is \lean{exponent_pos}}
+
+\begin{theorem}[upper bounds]\label{thm:lean-upper}
+Let $1\le p<\infty$, $1\le\rho\le\infty$ and $\mu\in\R$. For all Schwartz functions $g$ and $y>0$
+\[
+\norm{K_\mu g(\cdot,y)}_p\le e^{-\ang\mu y}\norm g_p,\qquad \ang\mu^{1/\rho}\,\norm{K_\mu g}_{\rho,p}\le\norm g_p .
+\]
+Consequently $\ang\mu^{1/\rho}\norm{K_\mu g}_{\rho,p}\le C\norm g_{B^s_{pq}}$, with $C$ independent of $\mu$ and $g$, in the following cases: $s>0$, $1\le q\le\infty$; $s=0$, $q=1$; $s=0$, $p=2$, $1\le q\le2$.
+\end{theorem}
+\leannote{\lean{eLpNorm_poisson_le}, \lean{mixedNorm_poisson_le}, \lean{UniformBound}, \lean{uniformBound_of_pos}, \lean{uniformBound_zero_one}, \lean{uniformBound_zero_two}}
+
+\begin{theorem}[dichotomy]\label{thm:lean-dichotomy}
+Let $V\ne0$, $s\ge0$ and $1\le\rho\le\infty$, and consider the statement
+\[
+\exists C\ \forall\mu\ge0\ \forall g\in\cS(V):\quad\ang\mu^{1/\rho}\norm{K_\mu g}_{\rho,p}\le C\norm g_{B^s_{pq}}.
+\]
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $1<p<\infty$, $s=0$ and $q>\min(p,2)$, the statement is false.
+\item If $q=p$ and $2<p<\infty$, it holds if and only if $s>0$.
+\item If $p=2$ and $1\le q\le\infty$, it holds if and only if $s>0$ or $q\le2$.
+\end{enumerate}
+Part \textup{(b)} with $\rho=p$ is the statement on $L^p$ of the half-space in the introduction.
+\end{theorem}
+\leannote{\lean{not_uniformBound_zero}, \lean{uniformBound_diagonal_iff}, \lean{uniformBound_two_iff}, \lean{halfSpace_diagonal_iff}}
+
+The mixed norms have the following meaning for $r<1$. If $0<r\le1$ and $\rho=p/r$, then by the Sobolev embedding $H^{(1-r)/p}_p(\R_+)\subset L^\rho(\R_+)$ and Minkowski's inequality
+\[
+H^{(1-r)/p}_p(\R^n_+)\subset L^p(\R^{n-1};L^\rho(\R_+))\subset L^\rho(\R_+;L^p(\R^{n-1})),
+\]
+and $\ang\mu^{1/\rho}=\ang\mu^{r/p}$. So Theorem~\ref{thm:lean-lower} contains, up to this embedding, the lower bound for the target space $H^{(1-r)/p}_p(\R^n_+)$, $s=0$, $0<r\le1$.
+
+For the $R$-bounds let $\eps_1,\dots,\eps_J$ be independent random signs, and let $N$ be a functional on $\cS(V)$ with values in $[0,\infty]$ and $N(cg)\le\abs c\,N(g)$ for $c\in\C$. We say that $\{\ang\mu^{1/p}K_\mu:\mu\ge0\}$ is $R$-bounded from $N$ to $L^p(V\times(0,\infty))$ with constant $C$ if for all $J$, $\mu_j\ge0$ and $g_j\in\cS(V)$
+\[
+\E\bignorm{\sum_{j=1}^J\eps_j\ang{\mu_j}^{1/p}K_{\mu_j}g_j}_{L^p(V\times(0,\infty))}^p\le C^p\,\E N\Bigl(\sum_{j=1}^J\eps_jg_j\Bigr)^p .
+\]
+By the Kahane--Khintchine inequality and the comparison of real and complex Rademacher variables this agrees, up to constants, with the definition in \cite{DLS} if $N$ is a norm.
+
+\begin{theorem}[failure of $R$-boundedness]\label{thm:lean-R}
+Let $1\le p<2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every Schwartz function $g\ne0$ there is $c>0$ such that for all $J$
+\[
+\E\bignorm{\sum_{j=1}^J\eps_j\ang{2^j}^{1/p}K_{2^j}g}_{L^p(V\times(0,\infty))}^p\ge cJ,\qquad\text{whereas}\quad \E N\Bigl(\sum_{j=1}^J\eps_jg\Bigr)^p\le J^{p/2}N(g)^p .
+\]
+\item If $N(g)<\infty$ for some $g\ne0$, then $\{\ang\mu^{1/p}K_\mu:\mu\ge0\}$ is not $R$-bounded from $N$ to $L^p(V\times(0,\infty))$ with any finite constant.
+\item If $V\ne0$, this applies to $N=\norm\cdot_{B^s_{p_0q}}$ for all $s\in\R$ and $1\le p_0,q\le\infty$.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{RBoundedWith}, \lean{rademacher_lower}, \lean{signAvg_sum_signs_le}, \lean{not_rBounded}, \lean{not_rBounded_besov}. The estimate of $\E N(\sum_j\eps_jg)^p$ is the first step in the proof of \lean{not_rBounded}}
+
+For $N=\norm\cdot_{L^p}$ part~(b) is a case of \cite[Proposition~4.13]{Hummel}; see also the remark before Theorem~4.11 in \cite{DLS}. The proof below follows Hummel's argument, with an arbitrary norm on the data.
+
+There is no contradiction with \cite[Theorem~4.3]{DLS} for $s<0$. There, with $r=1$, the target space is $B^s_{pq}(\R^n_+)$ and not $L^p(\R^n_+)$, and $\norm{\ang\mu^{1/p}K_\mu g}_{B^s_{pq}(\R^n_+)}$ decays as $\mu\to\infty$ for a fixed $g$.
+
+\subsection*{Proof of the upper bounds}
+\begin{lemma}\label{lem:subordination}
+For $a,y>0$
+\[
+\int_0^\infty\frac{y}{2\sqrt\pi\,t^{3/2}}\,e^{-y^2/(4t)}\,e^{-ta^2}\,dt=e^{-ay}.
+\]
+\end{lemma}
+\begin{proof}
+Let $E(x)=\int_0^xe^{-v^2}\,dv$ and
+\[
+\Psi(t)=\pi^{-1/2}\Bigl(e^{-ay}E\bigl(a\sqrt t-\tfrac y{2\sqrt t}\bigr)-e^{ay}E\bigl(a\sqrt t+\tfrac y{2\sqrt t}\bigr)\Bigr).
+\]
+Since $(a\sqrt t\mp\frac y{2\sqrt t})^2=a^2t\mp ay+\frac{y^2}{4t}$, the derivative $\Psi'$ is the integrand. Moreover $E(\pm\infty)=\pm\sqrt\pi/2$, so $\Psi(\infty)-\Psi(0+)=\frac12(e^{-ay}-e^{ay})+\frac12(e^{-ay}+e^{ay})=e^{-ay}$.
+\end{proof}
+\leannote{\lean{subordination}}
+
+With $a=\tau_\mu(\xi)$ and the Fourier transform of the Gaussian function we get
+\[
+K_\mu g(x,y)=\int_0^\infty\frac{y}{2\sqrt\pi\,t^{3/2}}e^{-y^2/(4t)}e^{-t\ang\mu^2}\int_Vh_t(x-z)g(z)\,dz\,dt,\qquad h_t(z)=(4\pi t)^{-\dim V/2}e^{-\abs z^2/(4t)}.
+\]
+Thus $K_\mu g(\cdot,y)$ is the convolution of $g$ with a positive function whose integral is $e^{-\ang\mu y}$, by Lemma~\ref{lem:subordination} with $a=\ang\mu$. This gives the first estimate of Theorem~\ref{thm:lean-upper}, and the second follows by integration in $y$, since $\int_0^\infty e^{-\rho\ang\mu y}dy\le\ang\mu^{-1}$.
+\leannote{\lean{heatKernel}, \lean{heat_formula}, \lean{poisson_eq_integral}, \lean{eLpNorm_le_of_kernel}}
+
+\begin{lemma}\label{lem:embedding}
+Let $1\le p\le\infty$. Then $\norm g_p\le\sum_{k\ge0}\norm{P_kg}_p$. Hence $\norm g_p\le(1-2^{-s})^{-1}\norm g_{B^s_{pq}}$ for $s>0$, $1\le q\le\infty$, and $\norm g_p\le\norm g_{B^0_{p1}}$. Moreover $\norm g_2\le2\norm g_{B^0_{2q}}$ for $1\le q\le2$.
+\end{lemma}
+\begin{proof}
+The partial sums $\sum_{k\le n}P_kg=\cF^{-1}(\chi(2^{-n}\cdot)\cF g)$ converge to $g$ pointwise, and the first claim follows from Fatou's lemma. Each of the numbers $2^{ks}\norm{P_kg}_p$ is at most $\norm g_{B^s_{pq}}$, which gives the second claim. For the last claim note that for every $\xi$ there is $j$ with $\varphi_j(\xi)+\varphi_{j+1}(\xi)=1$, so $1\le2\sum_k\varphi_k(\xi)^2$ and $\norm g_2^2\le2\sum_k\norm{P_kg}_2^2$ by Plancherel's theorem. Finally the $\ell^2$ norm is at most the $\ell^q$ norm.
+\end{proof}
+\leannote{\lean{DyadicCutoff.eLpNorm_le_tsum}, \lean{DyadicCutoff.embedding_of_pos}, \lean{DyadicCutoff.embedding_zero_one}, \lean{DyadicCutoff.exists_phi_add}, \lean{DyadicCutoff.eLpNorm_two_sq_le}, \lean{DyadicCutoff.embedding_two}. For $s>0$ the Lean statement asserts the existence of a constant independent of $g$, without its value}
+
+\subsection*{Proof of the lower bound}
+Let $b:V\to[0,1]$ be a smooth even function with $b=1$ for $\abs\xi\le1/32$ and $b=0$ for $\abs\xi\ge1/16$, let $e\in V$ be a unit vector and $c_k=\frac78\,2^ke$. For $z\in V$ let
+\[
+\cF g_{k,z}(\xi)=e^{-2\pi i\ang{\xi,z}}\,b(\xi-c_k),\qquad\text{so that}\quad \abs{g_{k,z}(x)}=\abs{G(x-z)},\quad G=\cF^{-1}b .
+\]
+For $M\ge1$ and points $z_1,\dots,z_M$ consider the \emph{train} $u=\sum_{k=1}^Mg_{k,z_k}$.
+
+\begin{lemma}\label{lem:train}
+$P_ku=g_{k,z_k}$ for $1\le k\le M$ and $P_ku=0$ otherwise. Hence $\norm u_{B^0_{pq}}=M^{1/q}\norm G_p$. Moreover $\norm u_2^2=M\int b^2$.
+\end{lemma}
+\begin{proof}
+On the support of $\cF g_{k,z_k}$, $k\ge1$, we have $\frac34\,2^k\le\abs\xi\le2^k$, because $1/16\le2^k/8$. By Definition~\ref{def:besov}, $\varphi_k=1$ there and $\varphi_j=0$ for $j\ne k$.
+\end{proof}
+\leannote{\lean{packet}, \lean{profile}, \lean{packet_apply}, \lean{train}, \lean{piece_train}, \lean{besovNorm_train}, \lean{eLpNorm_two_train}}
+
+\begin{proposition}\label{prop:train}
+Let $1<p<\infty$. There are $c>0$ and points $z_1,z_2,\dots$ such that for all $M\ge1$, $\mu\ge2^M$ and $0<y\le1/\mu$ the train $u=u_M$ satisfies
+\[
+\norm{K_\mu u(\cdot,y)}_p\ge c\,M^{\max(1/2,1/p)} .
+\]
+\end{proposition}
+\begin{proof}
+On the support of $\cF u$ we have $\abs\xi\le2^M\le\mu$, hence $\tau_\mu(\xi)y\le7$. For a Schwartz function $h$ and $1/p+1/p'=1$
+\[
+\norm{K_\mu u(\cdot,y)}_p\,\norm h_{p'}\ge\Bigl|\int_VK_\mu u(x,y)\overline{h(x)}\,dx\Bigr|=\Bigl|\int_Ve^{-\tau_\mu y}\,\cF u\,\overline{\cF h}\,d\xi\Bigr| .
+\]
+
+\emph{The case $p\le2$.} Let $z_k=ke$ and $h=u$. The right-hand side is $\int e^{-\tau_\mu y}\abs{\cF u}^2\ge e^{-7}M\int b^2$. Since $\abs{G(x)}\le C(1+\abs x)^{-2}$ and $\abs{x-ke}\ge\abs{\ang{x,e}-k}$, we have $\sum_k\abs{G(x-ke)}\le A$ with $A$ independent of $x$ and $M$. Therefore
+\[
+\norm u_{p'}^{p'}\le A^{p'-1}\int\sum_{k=1}^M\abs{G(x-ke)}\,dx=A^{p'-1}M\norm G_1 ,
+\]
+and we obtain the lower bound $cM^{1-1/p'}=cM^{1/p}$.
+
+\emph{The case $p\ge2$.} Let $z_k=0$ and $h=Gu$. Then $\cF u=\sum_kb(\cdot-c_k)$ and $\cF h=b*\cF u=\sum_k(b*b)(\cdot-c_k)$ are nonnegative. Omitting the products with different indices we get
+\[
+\int e^{-\tau_\mu y}\,\cF u\,\cF h\ \ge\ e^{-7}M\int b\,(b*b),
+\]
+and the last integral is positive. Since $p'\le2$, Hölder's inequality with $1/p'=1/m+1/2$ gives $\norm h_{p'}\le\norm G_m\norm u_2=C\,M^{1/2}$, and the lower bound is $cM^{1/2}$.
+\end{proof}
+\leannote{\lean{pairing_lower}, \lean{tau_mul_le}, \lean{exists_train_bound}, \lean{exists_dual_bound_separated}, \lean{separated_lower}, \lean{localTrain}, \lean{fourier_localTrain}, \lean{local_lower}, \lean{exists_dual_bound_local}, \lean{train_lower}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lean-lower}]
+Let $M=\lfloor\log_2\mu\rfloor$. Integration of the bound of Proposition~\ref{prop:train} over $0<y\le1/\mu$ gives $\ang\mu^{1/\rho}\norm{K_\mu u}_{\rho,p}\ge cM^{\max(1/2,1/p)}$, and $\norm u_{B^0_{pq}}=M^{1/q}\norm G_p$.
+\end{proof}
+\leannote{\lean{le_mixedNorm}, \lean{eLpNorm_profile_ne_zero}}
+
+Theorem~\ref{thm:lean-dichotomy} follows from Theorems~\ref{thm:lean-lower} and~\ref{thm:lean-upper}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lean-R}]
+We follow the proof of \cite[Proposition~4.13]{Hummel}. Let $\mu\ge1$ and $0<y\le1/\mu$. Then $\tau_\mu(\xi)y\le2+2\pi\abs\xi$, and duality with $h=g$ gives $\norm{K_\mu g(\cdot,y)}_p\norm g_{p'}\ge\int e^{-2-2\pi\abs\xi}\abs{\cF g}^2\,d\xi>0$; so this norm is bounded below by some $c_0>0$. For complex numbers $a_1,\dots,a_J$ and every $k$ we have $\E\abs{\sum_j\eps_ja_j}^p\ge\abs{a_k}^p$, as is seen by changing all signs except $\eps_k$. We apply this at the points of the layer $2^{-k-1}<y\le2^{-k}$ with the index $k$. The layers are disjoint and have length $2^{-k-1}$, so
+\[
+\E\bignorm{\sum_{j=1}^J\eps_j\ang{2^j}^{1/p}K_{2^j}g}_{L^p(V\times(0,\infty))}^p\ge\sum_{k=1}^J2^{-k-1}\,\ang{2^k}\,c_0^p\ge\tfrac12c_0^pJ .
+\]
+On the other hand $\E N(\sum_j\eps_jg)^p\le N(g)^p\,\E\abs{\sum_j\eps_j}^p\le N(g)^pJ^{p/2}$. This proves (a), and (b) follows for $J\to\infty$. In (c) one takes for $g$ a single wave packet, for which only one piece $P_kg$ is not zero.
+\end{proof}
+\leannote{\lean{signAvg}, \lean{coeff_le_signAvg}, \lean{sum_norm_sq_signs}, \lean{exists_lower_single}, \lean{DyadicCutoff.besovNorm_smul_le}}
+
+\section{General Poisson operators: upper bounds}\label{sec:upper}
+
+From now on $\widehat g(\xi')=\int e^{-ix'\xi'}g(x')\,dx'$. The spaces on $\R^n_+$ are the spaces of restrictions of the elements of the corresponding spaces on $\R^n$, with the quotient norm. Let $\Sigma$ be a sector in the plane, $\ang{\xi',\mu}=(1+\abs{\xi'}^2+\abs\mu^2)^{1/2}$. A smooth function $k(\xi',\mu;x_n)$ belongs to $S^d_P(\R^{n-1}\times\Sigma)$ if \cite[Theorem~3.4]{DLS}
+\begin{equation}\label{eq:symbol}
+\norm{x_n^\ell D_{x_n}^{\ell'}D_{\xi'}^{\alpha}D_\mu^\beta k(\xi',\mu;\cdot)}_{L^\infty(\R_+)}\lesssim\ang{\xi',\mu}^{d-\ell+\ell'-\abs\alpha-\abs\beta}
+\end{equation}
+for all $\ell,\ell',\alpha,\beta$; without the parameter $\mu$ one obtains the class $S^d_P(\R^{n-1})$. The operator $\op(k)(\mu)$ is given by $\widehat{\op(k)(\mu)g}(\xi',x_n)=k(\xi',\mu;x_n)\widehat g(\xi')$. The symbol-kernel in \eqref{eq:model} belongs to $S^0_P$. We use the following results; $R$-bounds are denoted as in \cite{DLS}.
+\begin{enumerate}[label=(F\arabic*)]
+\item\label{F1} \cite[Theorem~3.9]{DLS} If $\mathcal K$ is a bounded subset of $S^{d'}_P(\R^{n-1})$, then $\{\op(k):k\in\mathcal K\}$ is $R$-bounded in $\cL(B^{s}_{pq}(\R^{n-1}),B^{s-d'+1/p}_{pq}(\R^n_+))$ for $1\le q\le\infty$, and in $\cL(F^{s}_{pp}(\R^{n-1}),F^{s-d'+1/p}_{pq}(\R^n_+))$ for $1<q<\infty$.
+\item\label{F2} \cite[Theorem~4.11]{DLS} If $k\in S^0_P(\R^{n-1}\times\Sigma)$ and $p\ge2$, then $\{\ang\mu^{1/p}\op(k)(\mu)\}$ is $R$-bounded in $\cL(L^p(\R^{n-1}),L^p(\R^n_+))$.
+\item\label{F3} If $k\in S^0_P(\R^{n-1}\times\Sigma)$ and $1<p<\infty$, then $\norm{\op(k)(\mu)}_{\cL(L^p(\R^{n-1}),L^p(\R^n_+))}\lesssim\ang\mu^{-1/p}$. Indeed \eqref{eq:symbol} gives $\abs{\xi'}^{\abs\alpha}\abs{D^\alpha_{\xi'}k(\xi',\mu;x_n)}\lesssim(1+\ang\mu x_n)^{-2}$, and one applies Mikhlin's theorem for every $x_n$ and integrates (compare \cite[Proposition~4.9]{DLS}).
+\end{enumerate}
+
+Fix $\chi\in C_c^\infty(\R^{n-1})$ with $\chi(\xi')=1$ for $\abs{\xi'}\le1$ and $\chi(\xi')=0$ for $\abs{\xi'}\ge2$, and put
+\[
+K_\mu=K_\mu^\lo+K_\mu^\hi,\qquad K_\mu^\lo=K_\mu\,\chi(D'/\ang\mu).
+\]
+
+\begin{proposition}\label{prop:high}
+Let $1<p<\infty$ and $s\ge0$. Then $\{\ang\mu^wK^\hi_\mu\}$ is $R$-bounded in $\cL(B^s_{pq}(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$ for $1\le q\le\infty$, and in $\cL(B^s_{pp}(\R^{n-1}),H^\sigma_p(\R^n_+))$.
+\end{proposition}
+\begin{proof}
+We show that the functions $k_\mu^\hi=\ang\mu^w(1-\chi(\xi'/\ang\mu))k(\xi',\mu;x_n)$ form a bounded subset of $S^{d'}_P(\R^{n-1})$ with $d'=d+w+s$. On the support of $k_\mu^\hi$ we have $\abs{\xi'}\ge\ang\mu$, hence $\ang{\xi'}\le\ang{\xi',\mu}\le\sqrt2\ang{\xi'}$. Derivatives of $\chi(\xi'/\ang\mu)$ of order $\abs\alpha\ge1$ are $O(\ang\mu^{-\abs\alpha})$ and vanish unless $\ang\mu\le\abs{\xi'}\le2\ang\mu$, so they are $O(\ang{\xi'}^{-\abs\alpha})$. By \eqref{eq:symbol}
+\[
+\norm{x_n^\ell D^{\ell'}_{x_n}D^\alpha_{\xi'}k^\hi_\mu(\xi';\cdot)}_\infty\lesssim\ang\mu^w\ang{\xi'}^{d-\ell+\ell'-\abs\alpha}\le\ang{\xi'}^{\max(w,0)+d-\ell+\ell'-\abs\alpha},
+\]
+and $\max(w,0)\le w+s$, because $s\ge0$ and $w+s=-\theta d+r/p\ge0$. By \eqref{eq:indices}, $s-d'+1/p=1/p-d-w=\sigma$. Now \ref{F1} gives the claim, since $F^s_{pp}=B^s_{pp}$ and $F^\sigma_{p2}=H^\sigma_p$.
+\end{proof}
+
+\begin{proposition}\label{prop:low}
+Let $\sigma\ge0$ and $w=1/p-d-\sigma$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $2\le p<\infty$, then $\{\ang\mu^wK^\lo_\mu\}$ is $R$-bounded in $\cL(L^p(\R^{n-1}),H^\sigma_p(\R^n_+))$, and, if $\sigma>0$, in $\cL(L^p(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$ for $p\le q\le\infty$.
+\item If $1<p<\infty$, then the operators $\ang\mu^wK^\lo_\mu$ are uniformly bounded in $\cL(L^p(\R^{n-1}),H^\sigma_p(\R^n_+))$, and, if $\sigma>0$, in $\cL(L^p(\R^{n-1}),B^\sigma_{pq}(\R^n_+))$ for $1\le q\le\infty$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\emph{Integer smoothness.} Let $m\in\N_0$ and $\ell,j\ge0$ with $\ell+j\le m$. As in the proof of \cite[Theorem~4.16]{DLS} we have $D_{x_n}^\ell K_\mu=\op(k_\ell)(\mu)\ang{D',\mu}^{d+\ell}$ with $k_\ell\in S^0_P(\R^{n-1}\times\Sigma)$. Therefore
+\[
+\ang\mu^{1/p-d-m}\ang{D'}^jD^\ell_{x_n}K^\lo_\mu=\ang\mu^{1/p}\op(k_\ell)(\mu)\,a_\mu(D'),\quad a_\mu(\xi')=\ang\mu^{-d-m}\ang{\xi',\mu}^{d+\ell}\ang{\xi'}^j\chi(\xi'/\ang\mu).
+\]
+On the support of $a_\mu$ we have $\ang\mu\le\ang{\xi',\mu}\lesssim\ang\mu$, so $\abs{\xi'}^{\abs\alpha}\abs{D^\alpha a_\mu(\xi')}\lesssim\ang\mu^{\ell+j-m}\le1$, and by Mikhlin's theorem $\{a_\mu(D')\}$ is $R$-bounded in $L^p(\R^{n-1})$. With \ref{F2} and \ref{F3}, respectively, we obtain (a) and (b) for the spaces $H^m_p(\R^n_+)$ with the weight $\ang\mu^{1/p-d-m}$.
+
+\emph{Interpolation in case} (a). Let $\mu_1,\dots,\mu_L\in\Sigma$ and $T(u_j)_j=(\ang{\mu_j}^{1/p-d}K^\lo_{\mu_j}u_j)_j$. For $t\in\R$ let $\ell^2_t$ be the space $\C^L$ with the norm $(\sum_j\ang{\mu_j}^{2t}\abs{c_j}^2)^{1/2}$. As in the proof of \cite[Theorem~4.11]{DLS}, by the first step and \cite[Corollary~2.10]{DLS}, $T$ is bounded from $L^p(\R^{n-1};\ell^2_m)$ to $H^m_p(\R^n_+;\ell^2)$ for all $m\in\N_0$, with constants independent of $L$ and $\mu_j$. Complex interpolation between two integers gives the boundedness from $L^p(\R^{n-1};\ell^2_\sigma)$ to $H^\sigma_p(\R^n_+;\ell^2)$, which is the first claim. For the second claim we interpolate between $0$ and an integer $m>\sigma$ by the real method with parameters $(\eta,q)$, $\eta=\sigma/m$. The spaces $H^0_p$, $H^m_p$ yield $B^\sigma_{pq}(\R^n_+;\ell^2)$ \cite{Triebel}. Since $q\ge p\ge2$,
+\begin{align*}
+\bigl(L^p(\R^{n-1};\ell^2_0),L^p(\R^{n-1};\ell^2_m)\bigr)_{\eta,q}&\supset\bigl(L^p(\R^{n-1};\ell^2_0),L^p(\R^{n-1};\ell^2_m)\bigr)_{\eta,p}\\
+&=L^p\bigl(\R^{n-1};(\ell^2_0,\ell^2_m)_{\eta,p}\bigr)\supset L^p\bigl(\R^{n-1};(\ell^2_0,\ell^2_m)_{\eta,2}\bigr)=L^p(\R^{n-1};\ell^2_\sigma),
+\end{align*}
+with norms of the embeddings independent of $L$ and $\mu_j$. This and $\eps(B^\sigma_{pq}(\R^n_+))\cong B^\sigma_{pq}(\R^n_+;\ell^2)$ \cite[Corollary~2.10]{DLS} prove (a).
+
+\emph{Interpolation in case} (b). For a single operator the norm in $\cL(L^p,H^m_p)$ is $\lesssim\ang\mu^{d-1/p+m}$. Complex and real interpolation, with $L^p(\R^{n-1})$ fixed, give the norms $\lesssim\ang\mu^{d-1/p+\sigma}$ in $\cL(L^p,H^\sigma_p)$ and $\cL(L^p,B^\sigma_{pq})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:positive}]
+For $s>0$ we have $B^s_{pq}(\R^{n-1})\subset L^p(\R^{n-1})$ for all $q$. So (a) and (b) follow from Propositions~\ref{prop:high} and~\ref{prop:low}(a), and (c) for $s>0$ from Propositions~\ref{prop:high} and~\ref{prop:low}(b). Let $s=0$. Choose $\widetilde\chi\in C_c^\infty(\R^{n-1})$ with $\widetilde\chi\chi=\chi$. Then $K_\mu^\lo u=K_\mu^\lo\widetilde\chi(D'/\ang\mu)u$. Let $P_k$ denote the Littlewood--Paley pieces and $m=\min(p,2)$. The embedding $B^0_{pm}\subset F^0_{p2}=L^p$ \cite{Triebel} gives
+\[
+\norm{\widetilde\chi(D'/\ang\mu)u}_p\lesssim\Bigl(\sum_{2^k\lesssim\ang\mu}\norm{P_ku}_p^m\Bigr)^{1/m}\lesssim(1+\log\ang\mu)^{(1/m-1/q)_+}\norm u_{B^0_{pq}},
+\]
+where Hölder's inequality is used if $q>m$, and $1/m=\max(1/2,1/p)$. With Proposition~\ref{prop:low}(b) for $K^\lo_\mu$ and Proposition~\ref{prop:high} for $K^\hi_\mu$ this proves (c).
+\end{proof}
+
+\begin{remark}\label{rem:F}
+If $s>0$, $p\ge2$ and $2\le q<\infty$, then $\{\ang\mu^wK_\mu\}$ is $R$-bounded in $\cL(F^s_{pp}(\R^{n-1}),F^\sigma_{pq}(\R^n_+))$. For $K^\hi_\mu$ this is contained in the proof of Proposition~\ref{prop:high}, and for $K^\lo_\mu$ it follows from Proposition~\ref{prop:low}(a) and $H^\sigma_p=F^\sigma_{p2}\subset F^\sigma_{pq}$.
+\end{remark}
+
+\section{General target spaces: lower bounds}\label{sec:lower}
+
+Let $N\in\N$, $\psi\in C_c^\infty((1,2))$, $\psi\ge0$, $\psi\ne0$ and $\phi=\psi^{(N)}$. Let $\chi$ be as in Section~\ref{sec:upper} and $\lambda_k=2^k$, $k\ge0$. For $f\in\cS(\R^n_+)$, and by the lemma below for all $f$ in the spaces considered there, put
+\[
+S_kf(x')=\chi(D'/\lambda_k)\int_0^\infty f(x',x_n)\,\lambda_k\,\phi(\lambda_kx_n)\,dx_n .
+\]
+
+\begin{lemma}\label{lem:S}
+Let $1<p<\infty$ and $-N<\sigma<N$. Then
+\[
+\Bigl(\sum_{k\ge0}\lambda_k^{(\sigma-1/p)p}\norm{S_kf}_p^p\Bigr)^{1/p}\le C\norm f_{H^\sigma_p(\R^n_+)},\qquad
+\bignorm{\bigl(\lambda_k^{\sigma-1/p}\norm{S_kf}_p\bigr)_{k\ge0}}_{\ell^q}\le C\norm f_{B^\sigma_{pq}(\R^n_+)}
+\]
+for $1\le q\le\infty$.
+\end{lemma}
+\begin{proof}
+Let $Q_k=\R^{n-1}\times(\lambda_k^{-1},2\lambda_k^{-1})$; these layers are disjoint. We first prove the first estimate for $\sigma=N$ and $\sigma=-N$. Integration by parts and Hölder's inequality in $x_n$ give
+\[
+S_kf=(-1)^N\lambda_k^{-N}\chi(D'/\lambda_k)\int_0^\infty\partial_n^Nf\ \lambda_k\psi(\lambda_kx_n)\,dx_n,\qquad \norm{S_kf}_p\lesssim\lambda_k^{-N+1/p}\norm{\partial_n^Nf}_{L^p(Q_k)},
+\]
+and summation over $k$ proves the case $\sigma=N$. An element of $H^{-N}_p(\R^n_+)$ is the restriction of $\sum_{\abs\alpha\le N}\partial^\alpha F_\alpha$ with $F_\alpha\in L^p(\R^n)$ and $\sum_\alpha\norm{F_\alpha}_p\le C\norm f$. A normal derivative can be transferred to $\phi(\lambda_kx_n)$ and gives a factor $\lambda_k$; a tangential derivative composed with $\chi(D'/\lambda_k)$ is bounded in $L^p$ with norm $\lesssim\lambda_k$. Since $\lambda_k\ge1$, we obtain $\norm{S_kf}_p\lesssim\lambda_k^{N+1/p}\sum_\alpha\norm{F_\alpha}_{L^p(Q_k)}$ and the case $\sigma=-N$. The general case follows by interpolation of the operator $f\mapsto(S_kf)_k$. With the complex method we get the first estimate. With the real method we get the second one, because for $\sigma=(1-\eta)(-N)+\eta N$ the $(\eta,q)$-interpolation space of the spaces $\ell^p(L^p)$ with the weights $\lambda_k^{-N-1/p}$ and $\lambda_k^{N-1/p}$ is $\ell^q(L^p)$ with the weight $\lambda_k^{\sigma-1/p}$ (see \cite[Theorem~5.6.1]{BL}).
+\end{proof}
+
+\begin{lemma}\label{lem:SK}
+There is $c>0$ such that $\norm{S_kK_\mu u}_p\ge c\norm u_p$ for all $k\ge0$, $\lambda_k\le\mu\le2\lambda_k$ and $u\in\cS(\R^{n-1})$ with $\supp\widehat u\subset\{\abs{\xi'}\le\lambda_k\}$, where $K_\mu$ is given by \eqref{eq:model}.
+\end{lemma}
+\begin{proof}
+Let $\Theta(a)=\int e^{-at}\phi(t)\,dt=a^N\int e^{-at}\psi(t)\,dt$, a positive smooth function on $(0,\infty)$. Since $\chi(\xi'/\lambda_k)=1$ on the support of $\widehat u$, we have $\widehat{S_kK_\mu u}=\Theta(\ang{\xi',\mu}/\lambda_k)\widehat u$. Hence $u=g(D'/\lambda_k)S_kK_\mu u$ with
+\[
+g(\eta)=\chi(\eta)\,\Theta\bigl((\lambda_k^{-2}+(\mu/\lambda_k)^2+\abs\eta^2)^{1/2}\bigr)^{-1}.
+\]
+For $\lambda_k^{-2}\in[0,1]$ and $\mu/\lambda_k\in[1,2]$ these functions form a bounded subset of $C_c^\infty(\R^{n-1})$. Therefore the kernels of $g(D'/\lambda_k)$ are uniformly bounded in $L^1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:negative}]
+Choose $N>\sigma$ (recall $\sigma\ge0$). First let $d=0$, so that $w=1/p-\sigma$ by \eqref{eq:indices}.
+
+(a) Let $\lambda_k\le\mu<2\lambda_k$ with $k\ge1$. By Lemma~\ref{lem:S} with $q=\infty$ and Lemma~\ref{lem:SK}, for all $u$ with $\supp\widehat u\subset\{\abs{\xi'}\le\lambda_k\}$
+\[
+\ang\mu^w\norm{K_\mu u}_{B^\sigma_{p\infty}(\R^n_+)}\gtrsim\mu^{1/p-\sigma}\lambda_k^{\sigma-1/p}\norm{S_kK_\mu u}_p\gtrsim\norm u_p .
+\]
+For $u$ we take the trains of Section~\ref{sec:lean} with $M=k$; with the present normalisation of the Fourier transform the frequencies are $\frac78\,2^je$, $1\le j\le k$. Then $\norm u_{B^0_{pq}}\cong k^{1/q}$, and $\norm u_p\gtrsim k^{\max(1/2,1/p)}$. The latter is the estimate of Proposition~\ref{prop:train} for $y=0$, with the same proof. As $k\ge c\log\mu$, this proves the claim.
+
+(b), (c) Let $u_0,\dots,u_{J-1}\in\cS(\R^{n-1})$ have Fourier transforms supported in the unit ball, let $c_j\in\C$, let $(\eps_j)$ be a Rademacher sequence and
+\[
+f=\sum_{j=0}^{J-1}\eps_jc_j\ang{\lambda_j}^wK_{\lambda_j}u_j .
+\]
+For $1\le q<\infty$ and every $k<J$ we have $\E\norm{S_kf}_p^q\ge\norm{c_k\ang{\lambda_k}^wS_kK_{\lambda_k}u_k}_p^q\gtrsim\lambda_k^{wq}\abs{c_k}^q\norm{u_k}_p^q$, by the contraction principle and Lemma~\ref{lem:SK}. Since $w+\sigma-1/p=0$, Lemma~\ref{lem:S} gives
+\begin{equation}\label{eq:cotype}
+\bigl(\E\norm f_{H^\sigma_p(\R^n_+)}^p\bigr)^{1/p}\gtrsim\Bigl(\sum_{j<J}\abs{c_j}^p\norm{u_j}_p^p\Bigr)^{1/p},\qquad
+\bigl(\E\norm f_{B^\sigma_{pq}(\R^n_+)}^q\bigr)^{1/q}\gtrsim\Bigl(\sum_{j<J}\abs{c_j}^q\norm{u_j}_p^q\Bigr)^{1/q} .
+\end{equation}
+Let $c_j=1$. If $u_j=u_0\ne0$ for all $j$, then for each finite exponent $a$ the moment $(\E\norm{\sum_j\eps_ju_0}^a_{B^s_{pq}})^{1/a}$ is $\lesssim J^{1/2}$, by Khintchine's inequality. The left-hand sides in \eqref{eq:cotype} are $\gtrsim J^{1/p}$ and $\gtrsim J^{1/q}$, respectively. So $R$-boundedness into $H^\sigma_p$ implies $p\ge2$, and $R$-boundedness into $B^\sigma_{pq}$ implies $q\ge2$. If $u_j=u_0(\cdot-x_j)$ and the distances of the points $x_j$ are large enough, depending on $J$, then $\norm{\sum_j\eps_ju_j}_{B^s_{pq}}\cong\norm{\sum_j\eps_ju_j}_p\le2J^{1/p}\norm{u_0}_p$, because the spectrum is in the unit ball. So $R$-boundedness into $B^\sigma_{pq}$ also implies $q\ge p$.
+
+Now let $d<0$. On functions with spectrum in $\{\abs{\xi'}\le\mu\}$ the operators $\ang\mu^{-d}\ang{D',\mu}^d$ and their inverses are uniformly bounded in $L^p$, by the argument in the proof of Lemma~\ref{lem:SK}, and they commute with $S_k$ and $K_\mu$. By \eqref{eq:indices} the weight is now $\ang\mu^w=\ang\mu^{-d}\ang\mu^{1/p-\sigma}$. So all estimates remain true for $\ang\mu^w\ang{D',\mu}^dK_\mu$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:answer}]
+(a) If $p\ge2$ and $s>0$, use Theorem~\ref{thm:positive}(a). For $p=2$ and $s=0$ use Theorem~\ref{thm:positive}(b) and $B^0_{22}=L^2$. For $p<2$ the bound fails by Theorem~\ref{thm:negative}(b), and for $p>2$, $s=0$ by Theorem~\ref{thm:negative}(a) with $q=p$, because $H^\sigma_p\subset B^\sigma_{p\infty}$. (b) If $s=0$, then $q\le\min(p,2)$ by Theorem~\ref{thm:negative}(a), and $q\ge\max(p,2)$ by Theorem~\ref{thm:negative}(c); so $p=q=2$, and this case is contained in (a), since $B^\sigma_{22}=H^\sigma_2$. For $s>0$ and $p\ge2$ use Theorem~\ref{thm:positive}(a) and Theorem~\ref{thm:negative}(c).
+\end{proof}
+
+\begin{remark}
+The range of $\sigma$ in the proof of Theorem~\ref{thm:negative} is not restricted to $\sigma\ge0$. For the weight $\ang\mu^{1/p-\sigma}$ and arbitrary $s,\sigma\in\R$ the estimates \eqref{eq:cotype} show that $R$-boundedness of $\{\ang\mu^{1/p-\sigma}K_\mu\}$ from $B^s_{pq}(\R^{n-1})$ to $H^\sigma_p(\R^n_+)$ fails for $p<2$. For $s<0$ and $\sigma=s+(1-r)/p$ this weight is larger than the weight $\ang\mu^{r/p}$ in \cite[Theorem~4.3]{DLS} by the factor $\ang\mu^{-s}$.
+\end{remark}
+
+\section{On the formalisation}\label{sec:formal}
+
+The library \texttt{PoissonBesovDichotomy} is written in Lean~4.36.0 with Mathlib~v4.36.0. It uses the Schwartz space, the Fourier transform with its inversion and Plancherel theorems, Fourier multipliers on Schwartz functions and the convolution of Schwartz functions from Mathlib. It has no axioms beyond the three standard ones, and no theorem from the literature occurs as a hypothesis. Table~\ref{tab:scope} shows what is formalised.
+
+Besov spaces $B^s_{pq}$ of tempered distributions, defined by the same Littlewood--Paley pieces, are available in the Tau Ceti library \cite{TauCeti} (\texttt{TauCeti.BesovSpace}), together with the density of the Schwartz functions for $p,q<\infty$, the embeddings of Lemma~\ref{lem:embedding} for $s>0$ and for $s=0$, $q=1$, the $L^2$ inequality used there, and the Littlewood--Paley theorem in $L^p$. That library is built on a later version of Lean. The present one depends on Mathlib only, and its statements are therefore formulated for the norm on Schwartz functions. Mathlib contains Bessel potential spaces on the whole space (\texttt{Mathlib.Analysis.Distribution.Sobolev}).
+
+\begin{table}[h]
+\small
+\begin{tabular}{p{0.50\textwidth}p{0.42\textwidth}}
+\hline
+Statement & Status\\
+\hline
+Theorems~\ref{thm:lean-lower}, \ref{thm:lean-upper}, \ref{thm:lean-dichotomy}, \ref{thm:lean-R}; Lemmas~\ref{lem:subordination}, \ref{lem:embedding}, \ref{lem:train}; Proposition~\ref{prop:train} & formalised\\
+Theorems~\ref{thm:positive}, \ref{thm:negative}; Corollary~\ref{cor:answer}; Sections~\ref{sec:upper} and~\ref{sec:lower} & proved in the paper only\\
+$B^0_{pq}\subset L^p$ for $1<q\le\min(p,2)$, $p\ne2$ & used in the paper only (classical)\\
+\hline
+\end{tabular}
+\medskip
+\caption{Scope of the formalisation}\label{tab:scope}
+\end{table}
+
+A script tests the formulas and inequalities of Section~\ref{sec:lean} in floating-point arithmetic for $\dim V=1$. It is not part of any proof. The remaining auxiliary declarations of the library are indexed in the Appendix.
+
+\appendix
+\section*{Appendix. Index of auxiliary declarations}
+{\small\raggedright
+\begin{description}
+\item[\texttt{Poisson}] \lean{one_le_bracket}, \lean{bracket_pos}, \lean{continuous_tau}, \lean{bracket_le_tau}, \lean{tau_pos}, \lean{integrable_poisson_symbol}, \lean{integral_poisson_mul_conj}, \lean{aemeasurable_eLpNorm_poisson}.
+\item[\texttt{Besov}] \lean{DyadicCutoff.dil}, \lean{DyadicCutoff.dil_eq_one}, \lean{DyadicCutoff.dil_eq_zero}, \lean{DyadicCutoff.dil_smooth}, \lean{DyadicCutoff.dil_hasCompactSupport}, \lean{DyadicCutoff.dil_temperate}, \lean{DyadicCutoff.phi_temperate}, \lean{DyadicCutoff.sum_phi}, \lean{DyadicCutoff.phi_eq_one}, \lean{DyadicCutoff.phi_eq_zero}, \lean{DyadicCutoff.piece_smul}.
+\item[\texttt{Subordination}] \lean{erfPrim}, \lean{hasDerivAt_erfPrim}, \lean{tendsto_erfPrim_atTop}, \lean{erfPrim_neg}, \lean{tendsto_erfPrim_atBot}, \lean{stableDensity}, \lean{stableDensity_nonneg}, \lean{measurable_stableDensity}, \lean{subPrim}, \lean{hasDerivAt_subPrim}, \lean{tendsto_subPrim_atTop}, \lean{tendsto_subPrim_zero}.
+\item[\texttt{Contraction}] \lean{heatKernel_nonneg}, \lean{lintegral_heatKernel}, \lean{lintegral_exp_neg}.
+\item[\texttt{Embedding}] \lean{eLpNorm_fourier_two}, \lean{lintegral_eNorm_sq_fourier}, \lean{DyadicCutoff.partialSum}, \lean{DyadicCutoff.fourier_partialSum}, \lean{DyadicCutoff.fourierInv_fourier_apply}, \lean{DyadicCutoff.tendsto_partialSum}, \lean{DyadicCutoff.term_le_besovNorm}, \lean{DyadicCutoff.tsum_sq_le_besovNorm}.
+\item[\texttt{Packets}] \lean{bump}, \lean{packetHatFun}, \lean{packetHatFun_contDiff}, \lean{bump_eq_zero}, \lean{packetHatFun_hasCompactSupport}, \lean{packetHat}, \lean{fourier_packet}, \lean{norm_packet}, \lean{eLpNorm_packet}, \lean{freq}, \lean{norm_mem_of_packetHatFun_ne}, \lean{fourier_train}, \lean{norm_le_of_fourier_train_ne}, \lean{energy}, \lean{energy_pos}, \lean{norm_packetHatFun}, \lean{norm_sq_fourier_train}, \lean{integrable_bump_sq}, \lean{integral_norm_sq_fourier_train}.
+\item[\texttt{LowerBound}] \lean{integrable_pairing}, \lean{lower_of_duality}, \lean{exists_sum_le}, \lean{exists_profile_decay}, \lean{bumpConv}, \lean{packetHatFun_zero}, \lean{selfConv}, \lean{bumpConv_apply}, \lean{continuous_selfConv}, \lean{selfConv_nonneg}, \lean{selfConv_zero}, \lean{tripleEnergy}, \lean{integrable_bump_mul_selfConv}, \lean{tripleEnergy_pos}, \lean{localTrain_apply}.
+\item[\texttt{Rademacher}] \lean{sgn}, \lean{sgn_not}, \lean{norm_sgn}, \lean{sum_weights}, \lean{signAvg_mono}, \lean{flipOthers}, \lean{flipOthers_involutive}, \lean{flipOne}, \lean{flipOne_involutive}.
+\end{description}}
+
+\begin{thebibliography}{99}
+\bibitem{BL} J. Bergh and J. L\"ofstr\"om, \emph{Interpolation spaces. An introduction}, Springer, Berlin--New York, 1976.
+\bibitem{BdM} L. Boutet de Monvel, \emph{Boundary problems for pseudo-differential operators}, Acta Math. \textbf{126} (1971), 11--51, \url{https://doi.org/10.1007/BF02392024}.
+\bibitem{DLS} R. Denk, N. Lindemulder and J. Seiler, \emph{$R$-boundedness of Poisson operators}, J. Math. Pures Appl. \textbf{216} (2026), 103974, \url{https://doi.org/10.1016/j.matpur.2026.103974}; preprint arXiv:2504.17557. The numbers of theorems refer to the journal version.
+\bibitem{GK} G. Grubb and N. J. Kokholm, \emph{A global calculus of parameter-dependent pseudodifferential boundary problems in $L_p$ Sobolev spaces}, Acta Math. \textbf{171} (1993), 165--229, \url{https://doi.org/10.1007/BF02392532}.
+\bibitem{Hummel} F. Hummel, \emph{Boundary value problems of elliptic and parabolic type with boundary data of negative regularity}, J. Evol. Equ. \textbf{21} (2021), 1945--2007, \url{https://doi.org/10.1007/s00028-020-00664-0}; arXiv:2001.04239. The numbers of theorems refer to the arXiv version.
+\bibitem{SickelTriebel} W. Sickel and H. Triebel, \emph{H\"older inequalities and sharp embeddings in function spaces of $B^s_{pq}$ and $F^s_{pq}$ type}, Z. Anal. Anwend. \textbf{14} (1995), 105--140, \url{https://doi.org/10.4171/ZAA/666}.
+\bibitem{TauCeti} Tau Ceti Project, \emph{Tau Ceti}, \url{https://github.com/TauCetiProject/TauCeti}, revision \texttt{a6aa3845} (2026).
+\bibitem{Triebel} H. Triebel, \emph{Theory of function spaces}, Birkh\"auser, Basel, 1983.
+\end{thebibliography}
+\end{document}

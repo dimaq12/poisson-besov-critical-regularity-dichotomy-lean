@@ -1,0 +1,49 @@
+{
+  "title": "A dichotomy at the critical regularity for parameter-dependent Poisson operators in Besov spaces",
+  "description": "<p>Paper and Lean 4 formalisation. Denk, Lindemulder and Seiler (J. Math. Pures Appl. 216 (2026), 103974) proved R-boundedness of parameter-dependent Poisson operators from B^s_{pp} for p > 2 and s >= 0 with an arbitrarily small loss in the power of the parameter, and left open whether the loss can be avoided. The paper shows that it can be avoided for s > 0 but not for s = 0, where the norms grow at least like a power of the logarithm of the parameter, and, following Hummel, that R-boundedness without loss fails for p < 2. Formalised in Lean 4 with Mathlib, for the Poisson operator of the Dirichlet Laplacian on Schwartz functions: the logarithmic lower bound with values in L^p of the half-space, uniform bounds for s > 0, the resulting equivalences for q = p > 2 and for p = 2, and the failure of R-boundedness for p < 2. The results for general Poisson operators and general target spaces are proved in the paper only.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Poisson operators",
+    "boundary value problems",
+    "Besov spaces",
+    "R-boundedness",
+    "Littlewood-Paley decomposition",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.matpur.2026.103974",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:2504.17557",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1007/s00028-020-00664-0",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:2001.04239",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/TauCetiProject/TauCeti",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}
